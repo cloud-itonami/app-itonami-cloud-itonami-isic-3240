@@ -1,0 +1,108 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-3240
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.itonamiisic3240toyplantops.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-3240")
+  (:iri-base "https://itonami.cloud/ns/itonami-isic-3240-toy-plant-ops#")
+
+  (class :itonami-isic-3240-toy-plant-ops/ProductionBatch
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-isic-3240-toy-plant-ops/DomainGovernedArtifact])
+    (:primary-key :itonami-isic-3240-toy-plant-ops/entityId)
+    (:required [:itonami-isic-3240-toy-plant-ops/entityId :itonami-isic-3240-toy-plant-ops/productType :itonami-isic-3240-toy-plant-ops/safetyTestPassPercent :itonami-isic-3240-toy-plant-ops/weightGrams :itonami-isic-3240-toy-plant-ops/defectRate :itonami-isic-3240-toy-plant-ops/batchTimestamp :itonami-isic-3240-toy-plant-ops/isApproved])
+    (:invariant "No production batch may be dispatched for shipment unless all associated safety concern flags are resolved and the batch is approved.")
+    (:meaning "Autonomous governor that enforces operational invariants across production batches, maintenance schedules, and safety concerns without direc"))
+
+  (class :itonami-isic-3240-toy-plant-ops/EquipmentMaintenanceSchedule
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-isic-3240-toy-plant-ops/DomainGovernedArtifact])
+    (:primary-key :itonami-isic-3240-toy-plant-ops/entityId)
+    (:required [:itonami-isic-3240-toy-plant-ops/entityId :itonami-isic-3240-toy-plant-ops/equipmentName :itonami-isic-3240-toy-plant-ops/maintenanceType :itonami-isic-3240-toy-plant-ops/scheduledDate :itonami-isic-3240-toy-plant-ops/isCompleted :itonami-isic-3240-toy-plant-ops/estimatedDurationMinutes])
+    (:invariant "Advisor recommendations must never override governor-enforced invariants or bypass safety concern resolution requirements.")
+    (:meaning "LLM-based advisor that recommends operational actions to the plant operator based on batch metrics, maintenance status, and safety flags."))
+
+  (class :itonami-isic-3240-toy-plant-ops/SafetyConcernFlag
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-isic-3240-toy-plant-ops/DomainGovernedArtifact])
+    (:primary-key :itonami-isic-3240-toy-plant-ops/entityId)
+    (:required [:itonami-isic-3240-toy-plant-ops/entityId :itonami-isic-3240-toy-plant-ops/concernDescription :itonami-isic-3240-toy-plant-ops/severityLevel :itonami-isic-3240-toy-plant-ops/flaggedTimestamp :itonami-isic-3240-toy-plant-ops/isResolved :itonami-isic-3240-toy-plant-ops/resolvedTimestamp])
+    (:invariant "Every state change to any governed object must produce exactly one immutable audit entry; no audit entry may be modified or deleted.")
+    (:meaning "Immutable, append-only ledger recording all state transitions across production batches, maintenance schedules, safety concerns, and shipmen"))
+
+  (class :itonami-isic-3240-toy-plant-ops/OutboundShipment
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-isic-3240-toy-plant-ops/DomainGovernedArtifact])
+    (:primary-key :itonami-isic-3240-toy-plant-ops/entityId)
+    (:required [:itonami-isic-3240-toy-plant-ops/entityId :itonami-isic-3240-toy-plant-ops/destinationRegion :itonami-isic-3240-toy-plant-ops/totalUnits :itonami-isic-3240-toy-plant-ops/shippingTimestamp :itonami-isic-3240-toy-plant-ops/isDelivered])
+    (:invariant "Safety concerns with severity level 'critical' must be escalated to the plant operator within 1 hour of flagging and block any associated ba")
+    (:meaning "Policy governing automatic escalation of safety concerns based on severity level and associated batch metrics."))
+
+  (class :itonami-isic-3240-toy-plant-ops/PlantOperator
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-isic-3240-toy-plant-ops/DomainGovernedArtifact])
+    (:primary-key :itonami-isic-3240-toy-plant-ops/entityId)
+    (:required [:itonami-isic-3240-toy-plant-ops/entityId :itonami-isic-3240-toy-plant-ops/operatorName :itonami-isic-3240-toy-plant-ops/certificationLevel :itonami-isic-3240-toy-plant-ops/lastActiveTimestamp :itonami-isic-3240-toy-plant-ops/isActive])
+    (:invariant "A production batch cannot be logged for equipment whose most recent maintenance schedule entry is overdue by more than 30 days.")
+    (:meaning "Validation rule ensuring production batches are only logged when associated equipment maintenance is current."))
+
+  (relation :itonami-isic-3240-toy-plant-ops/batchHasSafetyConcern
+    (:from :itonami-isic-3240-toy-plant-ops/ProductionBatch)
+    (:to :itonami-isic-3240-toy-plant-ops/SafetyConcernFlag)
+    (:foreign-key :itonami-isic-3240-toy-plant-ops/entityId))
+
+  (relation :itonami-isic-3240-toy-plant-ops/batchShippedVia
+    (:from :itonami-isic-3240-toy-plant-ops/ProductionBatch)
+    (:to :itonami-isic-3240-toy-plant-ops/OutboundShipment)
+    (:foreign-key :itonami-isic-3240-toy-plant-ops/entityId))
+
+  (relation :itonami-isic-3240-toy-plant-ops/operatorManagesBatch
+    (:from :itonami-isic-3240-toy-plant-ops/PlantOperator)
+    (:to :itonami-isic-3240-toy-plant-ops/ProductionBatch)
+    (:foreign-key :itonami-isic-3240-toy-plant-ops/entityId))
+
+  (relation :itonami-isic-3240-toy-plant-ops/operatorOverseesMaintenance
+    (:from :itonami-isic-3240-toy-plant-ops/PlantOperator)
+    (:to :itonami-isic-3240-toy-plant-ops/EquipmentMaintenanceSchedule)
+    (:foreign-key :itonami-isic-3240-toy-plant-ops/entityId))
+
+  (relation :itonami-isic-3240-toy-plant-ops/maintenanceAffectsBatch
+    (:from :itonami-isic-3240-toy-plant-ops/EquipmentMaintenanceSchedule)
+    (:to :itonami-isic-3240-toy-plant-ops/ProductionBatch)
+    (:foreign-key :itonami-isic-3240-toy-plant-ops/entityId))
+
+  (action :itonami-isic-3240-toy-plant-ops/log-production-batch
+    (:target :itonami-isic-3240-toy-plant-ops/ProductionBatch)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new production batch record with product type, safety-test pass percentage, weight, and defect rate data."))
+
+  (action :itonami-isic-3240-toy-plant-ops/schedule-maintenance
+    (:target :itonami-isic-3240-toy-plant-ops/EquipmentMaintenanceSchedule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new maintenance schedule entry for injection-molding or assembly equipment."))
+
+  (action :itonami-isic-3240-toy-plant-ops/flag-safety-concern
+    (:target :itonami-isic-3240-toy-plant-ops/SafetyConcernFlag)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Raise a safety concern flag against a production batch or equipment with severity classification."))
+
+  (action :itonami-isic-3240-toy-plant-ops/dispatch-shipment
+    (:target :itonami-isic-3240-toy-plant-ops/OutboundShipment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create and dispatch an outbound shipment record for approved production batches."))
+
+  (action :itonami-isic-3240-toy-plant-ops/resolve-safety-concern
+    (:target :itonami-isic-3240-toy-plant-ops/SafetyConcernFlag)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a safety concern flag as resolved after investigation and corrective action."))
+
+)
